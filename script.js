@@ -7,13 +7,18 @@
 
   /* ---------- 1. Configurações (edite aqui) ---------- */
 
-  // Cidade usada nas horas e no clima.
-  // Para trocar, mude latitude/longitude (veja em open-meteo.com) e o fuso.
+  // Local padrão: usado enquanto a localização não chega
+  // ou se o visitante não permitir o acesso à localização.
   const CIDADE = {
     lat: -23.5505,
     lon: -46.6333,
-    tz: "America/Sao_Paulo"
+    tz: "America/Sao_Paulo",
+    cidade: "São Paulo",
+    pais: "Brasil" 
   };
+   
+  // Local atual (muda quando o visitante permite a localização)
+  const LOCAL = { ...PADRAO };
 
   // E-mail mostrado na mensagem do formulário
   const EMAIL = "contato@seusite.com";
