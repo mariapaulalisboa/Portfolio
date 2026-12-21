@@ -30,7 +30,7 @@
   //   img = caminho da imagem (opcional), ex.: "img/projeto1.jpg"
   //   g   = cor/degradê usado quando não há imagem
   //   big = true para ocupar duas colunas
-  const TRABALHOS = [
+  const works = [
     {
       t: "Outono na cidade",
       c: "Editorial de moda",
