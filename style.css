@@ -613,3 +613,30 @@ footer {
   color: var(--soft);
   font-weight: 400;
 }
+
+/* ---- Links dos projetos ---- */
+.work .info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.work-links .btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 14px;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--on);
+  border: 1px solid var(--line);
+}
+.btn.ghost:hover { background: var(--card2); }
+a.art { text-decoration: none; transition: filter .2s; }
+a.art:hover { filter: brightness(1.08); }
