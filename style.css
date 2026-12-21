@@ -289,8 +289,9 @@ nav .links a:focus-visible { background: var(--card2); }
   flex-direction: column;
 }
 .clock .t {
-  margin-top: 8px;
-  font-size: 44px;
+  margin-top: auto;        /* centraliza hora e data no cartão */
+  padding-top: 12px;
+  font-size: clamp(48px, 5.5vw, 72px);
   font-weight: 300;
   line-height: 1;
 }
@@ -604,4 +605,11 @@ footer {
     transition: none !important;
   }
   html { scroll-behavior: auto; }
+}
+
+/* Vírgula entre cidade e país só quando o país existe */
+#pais:not(:empty)::before {
+  content: ", ";
+  color: var(--soft);
+  font-weight: 400;
 }
