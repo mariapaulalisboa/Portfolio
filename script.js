@@ -30,7 +30,7 @@
       t: "Sistema de Controle Financeiro",
       c: "Sistema",
       d: "Dashboard Financeiro é um sistema web de controle financeiro pessoal que funciona direto no navegador, sem login e sem servidor.",
-      img = "Perfil.jpeg"
+      img: "Perfil.jpeg",
       g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       big: true
     },
