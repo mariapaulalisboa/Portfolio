@@ -27,9 +27,10 @@
   //   big = true para ocupar duas colunas
   const TRABALHOS = [
     {
-      t: "Outono na cidade",
-      c: "Editorial de moda",
-      d: "Ensaio com luz natural e paleta quente para uma coleção de inverno.",
+      t: "Sistema de Controle Financeiro",
+      c: "Sistema",
+      d: "Dashboard Financeiro é um sistema web de controle financeiro pessoal que funciona direto no navegador, sem login e sem servidor.",
+      img = "Perfil.jpeg"
       g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       big: true
     },
