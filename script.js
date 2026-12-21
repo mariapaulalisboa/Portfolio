@@ -21,7 +21,7 @@
   const LOCAL = { ...PADRAO };
 
   // E-mail mostrado na mensagem do formulário
-  const EMAIL = "contato@seusite.com";
+  const EMAIL = "mariapaula1704@gmail.com";
 
   // Trabalhos da galeria.
   //   t   = título
@@ -29,15 +29,16 @@
   //   d   = descrição
   //   img = caminho da imagem (opcional), ex.: "img/projeto1.jpg"
   //   g   = cor/degradê usado quando não há imagem
+  //   link   = endereço do projeto no ar (opcional), ex.: "https://meusite.com"
+  //   codigo = endereço do código, ex.: GitHub (opcional)
   //   big = true para ocupar duas colunas
- 
-   const works = [
+  const TRABALHOS = [
     {
       t: "Sistema de Controle Financeiro",
       c: "Sistema",
       d: "Dashboard Financeiro é um sistema web de controle financeiro pessoal que funciona direto no navegador, sem login e sem servidor. Nele você registra receitas e despesas por categoria, define limites de gasto mensais, acompanha uma meta de economia e cadastra seus bens e investimentos para ver o patrimônio total.",
-      g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       img: "Perfil.jpeg",
+      g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       link: "https://mariapaulalisboa.github.io/Sistema-de-Controle-Financeiro/",
       big: true
     }
@@ -71,6 +72,12 @@
 
   /* ---------- 3. Galeria de trabalhos ---------- */
 
+  // Só aceita endereços http(s), para evitar links quebrados ou perigosos
+  const linkSeguro = (url) => /^https?:\/\//i.test(url || "") ? url : "";
+
+  const ICONE_LINK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  const ICONE_CODIGO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>';
+
   function montarTrabalhos() {
     const lista = $("works");
     if (!lista) return;
@@ -80,14 +87,27 @@
         ? `url("${esc(w.img)}") center / cover no-repeat`
         : w.g;
 
+      const link = linkSeguro(w.link);
+      const codigo = linkSeguro(w.codigo);
+
+      // Botões aparecem só se o projeto tiver link
+      const botoes = (link || codigo) ? `
+            <div class="work-links">
+              ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${ICONE_LINK} Ver projeto</a>` : ""}
+              ${codigo ? `<a class="btn ghost" href="${esc(codigo)}" target="_blank" rel="noopener">${ICONE_CODIGO} Código</a>` : ""}
+            </div>` : "";
+
+      // A imagem também leva ao projeto quando há link
+      const arte = link
+        ? `<a class="art" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(w.t)}" style="background: ${fundo}"><span>${esc(w.c)}</span></a>`
+        : `<div class="art" style="background: ${fundo}"><span>${esc(w.c)}</span></div>`;
+
       return `
         <article class="work${w.big ? " big" : ""}">
-          <div class="art" style="background: ${fundo}">
-            <span>${esc(w.c)}</span>
-          </div>
+          ${arte}
           <div class="info">
             <h3>${esc(w.t)}</h3>
-            <p>${esc(w.d)}</p>
+            <p>${esc(w.d)}</p>${botoes}
           </div>
         </article>`;
     }).join("");
@@ -290,9 +310,12 @@
 
   /* ---------- 9. Inicialização ---------- */
 
-  montarTrabalhos();
-  iniciarRelogio();
-  iniciarClima();
-  iniciarFormulario();
-  atualizarAno();
+  // Cada parte roda separada: se uma der erro, as outras continuam
+  [montarTrabalhos, iniciarRelogio, iniciarClima, iniciarFormulario, atualizarAno].forEach((iniciar) => {
+    try {
+      iniciar();
+    } catch (erro) {
+      console.error("Erro em " + iniciar.name + ":", erro);
+    }
+  });
 })();
