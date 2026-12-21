@@ -31,7 +31,7 @@
   //   g   = cor/degradê usado quando não há imagem
   //   big = true para ocupar duas colunas
  
-   const trabalhos = [
+   const works = [
     {
       t: "Sistema de Controle Financeiro",
       c: "Sistema",
