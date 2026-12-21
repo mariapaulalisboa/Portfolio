@@ -9,14 +9,14 @@
 
   // Local padrão: usado enquanto a localização não chega
   // ou se o visitante não permitir o acesso à localização.
-  const CIDADE = {
+  const PADRAO = {
     lat: -23.5505,
     lon: -46.6333,
     tz: "America/Sao_Paulo",
     cidade: "São Paulo",
-    pais: "Brasil" 
+    pais: "Brasil"
   };
-   
+
   // Local atual (muda quando o visitante permite a localização)
   const LOCAL = { ...PADRAO };
 
@@ -32,36 +32,11 @@
   //   big = true para ocupar duas colunas
   const TRABALHOS = [
     {
-      t: "Sistema de Controle Financeiro",
-      c: "Sistema",
-      d: "Dashboard Financeiro é um sistema web de controle financeiro pessoal que funciona direto no navegador, sem login e sem servidor.",
-      img: "Perfil.jpeg",
+      t: "Outono na cidade",
+      c: "Editorial de moda",
+      d: "Ensaio com luz natural e paleta quente para uma coleção de inverno.",
       g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       big: true
-    },
-    {
-      t: "Café Aurora",
-      c: "Identidade visual",
-      d: "Logo, embalagens e cardápio para uma cafeteria de bairro.",
-      g: "linear-gradient(160deg, #2b3a55, #11182a)"
-    },
-    {
-      t: "Retratos clássicos",
-      c: "Fotografia",
-      d: "Série de retratos em estúdio com fundo texturizado.",
-      g: "linear-gradient(160deg, #6d6a66, #2a2928)"
-    },
-    {
-      t: "Lançamento Bloom",
-      c: "Social media",
-      d: "Campanha de lançamento com 30 peças para Instagram.",
-      g: "linear-gradient(160deg, #e0a24a, #a2541b)"
-    },
-    {
-      t: "Diário de viagem",
-      c: "Conteúdo",
-      d: "Série de reels e fotos de uma viagem pelo litoral.",
-      g: "linear-gradient(160deg, #2f6f73, #123437)"
     }
   ];
 
@@ -118,18 +93,18 @@
 
   /* ---------- 4. Relógio ---------- */
 
-  const formatoHora = new Intl.DateTimeFormat("pt-BR", {
-    timeZone: CIDADE.tz,
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  let formatoHora, formatoData;
 
-  const formatoData = new Intl.DateTimeFormat("pt-BR", {
-    timeZone: CIDADE.tz,
-    weekday: "long",
-    day: "numeric",
-    month: "long"
-  });
+  // (Re)cria os formatos de hora e data no fuso do local atual
+  function definirFuso(tz) {
+    try {
+      formatoHora = new Intl.DateTimeFormat("pt-BR", { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+      formatoData = new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "long", day: "numeric", month: "long" });
+      LOCAL.tz = tz;
+    } catch (e) {
+      // Fuso inválido: mantém o anterior
+    }
+  }
 
   function atualizarRelogio() {
     const agora = new Date();
@@ -138,6 +113,7 @@
   }
 
   function iniciarRelogio() {
+    definirFuso(LOCAL.tz);
     atualizarRelogio();
     // Sincroniza com a virada do minuto e depois atualiza a cada 60 s
     const ate = 60000 - (Date.now() % 60000);
@@ -148,7 +124,66 @@
   }
 
 
-  /* ---------- 5. Clima em tempo real (Open-Meteo, grátis e sem chave) ---------- */
+  /* ---------- 5. Localização do visitante ---------- */
+
+  function mostrarLocal() {
+    setText("cidade", LOCAL.cidade);
+    setText("pais", LOCAL.pais);
+  }
+
+  // Pede a localização ao navegador (aparece o aviso "Permitir localização?")
+  function pedirPosicao() {
+    return new Promise((ok, falha) => {
+      if (!("geolocation" in navigator)) return falha(new Error("Sem suporte a localização"));
+      navigator.geolocation.getCurrentPosition(
+        (pos) => ok(pos.coords),
+        falha,
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 30 * 60 * 1000 }
+      );
+    });
+  }
+
+  // Descobre o nome da cidade a partir das coordenadas (BigDataCloud, grátis e sem chave)
+  async function buscarNomeDoLocal(lat, lon) {
+    try {
+      const params = new URLSearchParams({ latitude: lat, longitude: lon, localityLanguage: "pt" });
+      const r = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?" + params);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      LOCAL.cidade = d.city || d.locality || d.principalSubdivision || "Sua localização";
+      LOCAL.pais = d.countryName || "";
+    } catch (erro) {
+      console.warn("Não foi possível descobrir o nome da cidade:", erro);
+      LOCAL.cidade = "Sua localização";
+      LOCAL.pais = "";
+    }
+    mostrarLocal();
+  }
+
+  async function usarLocalizacao() {
+    setText("cidade", "Localizando…");
+    setText("pais", "");
+    try {
+      const c = await pedirPosicao();
+      LOCAL.lat = +c.latitude.toFixed(4);
+      LOCAL.lon = +c.longitude.toFixed(4);
+      // Fuso do aparelho do visitante (normalmente é o do lugar onde ele está)
+      definirFuso(Intl.DateTimeFormat().resolvedOptions().timeZone || PADRAO.tz);
+      atualizarRelogio();
+      await Promise.all([buscarNomeDoLocal(LOCAL.lat, LOCAL.lon), carregarClima()]);
+    } catch (erro) {
+      // Recusou ou deu erro: volta para o local padrão
+      console.info("Localização não disponível, usando o padrão:", erro.message || erro);
+      Object.assign(LOCAL, PADRAO);
+      definirFuso(PADRAO.tz);
+      atualizarRelogio();
+      mostrarLocal();
+      carregarClima();
+    }
+  }
+
+
+  /* ---------- 6. Clima em tempo real (Open-Meteo, grátis e sem chave) ---------- */
 
   const ICONES = {
     sol: '<svg viewBox="0 0 64 48" fill="none" stroke="#f5c451" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="24" r="10" fill="#f5c451"/><path d="M32 4v5M32 39v5M12 24h5M47 24h5M18 10l3.5 3.5M42.5 34.5 46 38M18 38l3.5-3.5M42.5 13.5 46 10"/></svg>',
@@ -185,17 +220,24 @@
 
   async function carregarClima() {
     const params = new URLSearchParams({
-      latitude: CIDADE.lat,
-      longitude: CIDADE.lon,
+      latitude: LOCAL.lat,
+      longitude: LOCAL.lon,
       current: "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day",
-      timezone: CIDADE.tz
+      timezone: "auto"
     });
 
     try {
       const resposta = await fetch("https://api.open-meteo.com/v1/forecast?" + params);
       if (!resposta.ok) throw new Error("HTTP " + resposta.status);
 
-      const atual = (await resposta.json()).current;
+      const dados = await resposta.json();
+      const atual = dados.current;
+
+      // A API devolve o fuso do local: deixa a hora sempre certa
+      if (dados.timezone && dados.timezone !== LOCAL.tz) {
+        definirFuso(dados.timezone);
+        atualizarRelogio();
+      }
       const temp = Math.round(atual.temperature_2m);
       const [texto, icone] = descreverTempo(atual.weather_code, atual.is_day === 1);
 
@@ -213,12 +255,12 @@
   }
 
   function iniciarClima() {
-    carregarClima();
+    usarLocalizacao(); // pede a localização e depois carrega o clima
     setInterval(carregarClima, 15 * 60 * 1000); // atualiza a cada 15 min
   }
 
 
-  /* ---------- 6. Formulário de contato ---------- */
+  /* ---------- 7. Formulário de contato ---------- */
 
   function iniciarFormulario() {
     const form = $("form");
@@ -236,14 +278,14 @@
   }
 
 
-  /* ---------- 7. Rodapé ---------- */
+  /* ---------- 8. Rodapé ---------- */
 
   function atualizarAno() {
     setText("ano", new Date().getFullYear());
   }
 
 
-  /* ---------- 8. Inicialização ---------- */
+  /* ---------- 9. Inicialização ---------- */
 
   montarTrabalhos();
   iniciarRelogio();
