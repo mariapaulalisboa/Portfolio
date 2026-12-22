@@ -31,12 +31,14 @@
   //   g   = cor/degradê usado quando não há imagem
   //   link   = endereço do projeto no ar (opcional), ex.: "https://meusite.com"
   //   codigo = endereço do código, ex.: GitHub (opcional)
+  //   previa = true para mostrar o site ao vivo no card (usa o link)
   //   big = true para ocupar duas colunas
   const TRABALHOS = [
     {
       t: "Sistema de Controle Financeiro",
       c: "Sistema",
       d: "Dashboard Financeiro é um sistema web de controle financeiro pessoal que funciona direto no navegador, sem login e sem servidor. Nele você registra receitas e despesas por categoria, define limites de gasto mensais, acompanha uma meta de economia e cadastra seus bens e investimentos para ver o patrimônio total.",
+      g: "linear-gradient(135deg, #c8691c, #6b2e0e 70%, #2a1406)",
       link: "https://mariapaulalisboa.github.io/Sistema-de-Controle-Financeiro/",
       previa: true,
       big: true
@@ -81,11 +83,7 @@
     const lista = $("works");
     if (!lista) return;
 
-    lista.innerHTML = TRABALHOS.map((w) => {
-      const fundo = w.img
-        ? `url("${esc(w.img)}") center / cover no-repeat`
-        : w.g;
-
+    lista.innerHTML = TRABALHOS.map((w, i) => {
       const link = linkSeguro(w.link);
       const codigo = linkSeguro(w.codigo);
 
@@ -96,20 +94,52 @@
               ${codigo ? `<a class="btn ghost" href="${esc(codigo)}" target="_blank" rel="noopener">${ICONE_CODIGO} Código</a>` : ""}
             </div>` : "";
 
-      // A imagem também leva ao projeto quando há link
-      const arte = link
-        ? `<a class="art" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(w.t)}" style="background: ${fundo}"><span>${esc(w.c)}</span></a>`
-        : `<div class="art" style="background: ${fundo}"><span>${esc(w.c)}</span></div>`;
+      // Prévia ao vivo do site (previa: true) — só se houver link
+      const previa = (w.previa && link)
+        ? `<div class="preview"><iframe src="${esc(link)}" title="Prévia de ${esc(w.t)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>`
+        : "";
+
+      // A imagem/prévia também leva ao projeto quando há link
+      const tag = link ? "a" : "div";
+      const attrs = link
+        ? ` href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(w.t)}"`
+        : "";
 
       return `
         <article class="work${w.big ? " big" : ""}">
-          ${arte}
+          <${tag} class="art${previa ? " has-preview" : ""}" data-i="${i}"${attrs}>
+            ${previa}
+            <span>${esc(w.c)}</span>
+          </${tag}>
           <div class="info">
             <h3>${esc(w.t)}</h3>
             <p>${esc(w.d)}</p>${botoes}
           </div>
         </article>`;
     }).join("");
+
+    // Fundo de cada card: foto (img) por cima do degradê (g).
+    // Aplicado pelo DOM para não ter problema com aspas no HTML.
+    lista.querySelectorAll(".art").forEach((el) => {
+      const w = TRABALHOS[el.dataset.i];
+      const camadas = [];
+      if (w.img) camadas.push(`url(${JSON.stringify(w.img)}) center top / cover no-repeat`);
+      camadas.push(w.g || "var(--card2)");
+      el.style.background = camadas.join(", ");
+    });
+
+    ajustarPrevias();
+  }
+
+  // Encolhe o site da prévia (desenhado em 1280px de largura) para caber no card
+  const LARGURA_PREVIA = 1280;
+  const observador = new ResizeObserver((itens) => {
+    itens.forEach(({ target }) => {
+      target.style.setProperty("--escala", target.clientWidth / LARGURA_PREVIA);
+    });
+  });
+  function ajustarPrevias() {
+    document.querySelectorAll(".preview").forEach((p) => observador.observe(p));
   }
 
 
