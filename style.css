@@ -640,3 +640,21 @@ footer {
 .btn.ghost:hover { background: var(--card2); }
 a.art { text-decoration: none; transition: filter .2s; }
 a.art:hover { filter: brightness(1.08); }
+
+/* ---- Prévia ao vivo do site no card ---- */
+.work .art { position: relative; overflow: hidden; }
+.work .art > span { position: relative; z-index: 1; }
+.preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+.preview iframe {
+  width: 1280px;
+  height: calc(100% / var(--escala, .5));
+  border: 0;
+  transform: scale(var(--escala, .5));
+  transform-origin: 0 0;
+  pointer-events: none;   /* o clique vai para o link do card */
+}
